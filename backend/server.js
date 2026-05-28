@@ -6,8 +6,9 @@ import cors from 'cors';
 const app = express();
 const prisma = new PrismaClient();
 
-app.use(cors());
-app.use(express.json());
+// Configurações principais
+app.use(cors()); // Libera o acesso para o seu celular
+app.use(express.json()); // Permite ler JSON no corpo das requisições
 
 // 2. Health-check
 app.get('/', (req, res) => {
@@ -75,13 +76,13 @@ const transactionSchema = z.object({
   categoryId: z.string().uuid()
 });
 
-// 7. Criar transação com validação (Erro 10 incluído)
+// 7. Criar transação com validação
 app.post('/transactions', async (req, res) => {
   try {
     const data = transactionSchema.parse(req.body);
     const transaction = await prisma.transaction.create({
       data,
-      include: { category: true } // Já retorna a categoria aninhada
+      include: { category: true }
     });
     res.status(201).json(transaction);
   } catch (error) {
@@ -89,7 +90,7 @@ app.post('/transactions', async (req, res) => {
   }
 });
 
-// 8. Listar transações
+// 8. Listar transações (IMPORTANTE: O gráfico usa essa rota!)
 app.get('/transactions', async (req, res) => {
   const transactions = await prisma.transaction.findMany({
     include: { category: true }
